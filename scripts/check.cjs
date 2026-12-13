@@ -68,6 +68,19 @@ function check(){
     for(const [,src] of html.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(src),src)
   }
   const ids=['neuromap',...labs.map(p=>p.lab),...groups.map(g=>g.id),...teams.map(t=>'team-'+t.id)]
+  assert(brand().includes('assets/brand/signal.svg'))
+  for(const name of Object.keys(directions)){
+    assert(paths.get('identities').includes('data-design="'+name+'"'))
+    assert(paths.get('resources').includes('assets/brand/'+name+'.svg'))
+    location.hash='#identities?design='+name+'&tone=light'
+    readLogoSelection()
+    assert.equal(logoStyle,name)
+    assert.equal(logoTone,'light')
+  }
+  location.hash='#identities?design=unknown'
+  readLogoSelection()
+  assert.equal(logoStyle,'signal')
+  assert.equal(logoTone,'dark')
   for(const name of Object.keys(directions))for(const tone of ['dark','light'])for(const key of ids){
     const filename='assets/logos/'+name+'/on-'+tone+'/'+key+'.svg'
     assert(fs.readFileSync(filename,'utf8').includes('<title>NeuroMAP'),filename)
@@ -76,6 +89,6 @@ function check(){
     const bytes=fs.readFileSync('assets/people/'+f)
     assert(!bytes.includes('EXIF')&&!bytes.includes('XMP '),f)
   }
-  console.log('Passed',paths.size,'page checks,',publications.length,'citations,',ids.length*6,'logos, and portrait metadata checks.')
+  console.log('Passed',paths.size,'page checks,',publications.length,'citations,',ids.length*2*Object.keys(directions).length,'logos, and portrait metadata checks.')
 }
 vm.runInContext('('+check.toString()+')()',context)

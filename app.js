@@ -296,7 +296,7 @@ function resourcesPage(){
       ${external(cashSite+'data-and-code/','Cash Lab data and code')}
     </div>
     ${sectionHead('Lab identities','identities','Explore all logos')}
-    <a href="#identities" class="preview-logos" aria-label="Explore the NeuroMAP lab logo gallery">${['signal','cortex','facet'].map(k=>`<img src="${mark(k)}" alt="">`).join('')}</a>
+    <a href="#identities" class="preview-logos" aria-label="Explore the NeuroMAP lab logo gallery">${Object.keys(directions).map(k=>`<img src="${mark(k)}" alt="">`).join('')}</a>
   </div>`
 }
 function contactPage(){
@@ -310,12 +310,21 @@ function contactPage(){
     <h3>Patients &amp; families</h3><p>Please keep health information out of research email. For appointments and care, contact the clinical team directly.</p>${external('https://www.massgeneral.org/neurology/treatments-and-services/epilepsy/treatment','Mass General Epilepsy Service')}
     <h3>Support our research</h3>${external(giving,'Give to the Cash Laboratory')}</section></div>`
 }
-const directions={signal:'Signal',cortex:'Cortex',facet:'Facets'}
+const directions={
+  signal:'Signal', cortex:'Cortex', facet:'Facets',
+  bearing:'Bearing', atlas:'Atlas', route:'Route'
+}
+function readLogoSelection(){
+  const q=params()
+  const design=q.get('design')
+  logoStyle=Object.hasOwn(directions,design)?design:'signal'
+  logoTone=q.get('tone')==='light'?'light':'dark'
+}
 function identityPage(){
-  return intro('Lab logos','Compare three NeuroMAP designs across the five labs, six research groups and five collaborative teams. Download a transparent SVG for light or dark backgrounds.')+
+  return intro('Lab logos','Signal is our official logo. Compare it with five alternatives and download transparent SVGs for each lab, research group and team.')+
   `<div class="container section">
-    <div class="directions">${Object.entries(directions).map(([id,label])=>`<button data-design="${id}" aria-pressed="${logoStyle===id}"><img src="${mark(id)}" alt="">${label}</button>`).join('')}</div>
-    <div class="switch">${['dark','light'].map(t=>`<button data-tone="${t}" aria-pressed="${logoTone===t}">On ${t}</button>`).join('')}</div>
+    <div class="directions" role="group" aria-label="Logo design">${Object.entries(directions).map(([id,label])=>`<button data-design="${id}" aria-pressed="${logoStyle===id}"><img src="${mark(id)}" alt="">${label}</button>`).join('')}</div>
+    <div class="switch" role="group" aria-label="Logo background">${['dark','light'].map(t=>`<button data-tone="${t}" aria-pressed="${logoTone===t}">On ${t}</button>`).join('')}</div>
     <div class="designs"></div></div>`
 }
 function showIdentities(){
@@ -370,7 +379,7 @@ function render(){
   }else if(key==='publications')result=publicationsPage()
   else if(key==='resources')result=resourcesPage()
   else if(key==='contact')result=contactPage()
-  else if(key==='identities')result=identityPage()
+  else if(key==='identities'){ readLogoSelection(); result=identityPage() }
   else result=intro('Page not found','', 'NeuroMAP', link('home','Return home'))
   main.innerHTML=result
   document.title=title?title+' | NeuroMAP':'NeuroMAP — '+fullName
@@ -425,7 +434,15 @@ document.addEventListener('click',e=>{
     if(d.reset==='papers')filterPapers()
     else renderPeople()
   }
-  if(d.design||d.tone){logoStyle=d.design||logoStyle;logoTone=d.tone||logoTone;showIdentities()}
+  if(d.design||d.tone){
+    logoStyle=d.design||logoStyle
+    logoTone=d.tone||logoTone
+    showIdentities()
+    // The URL can be shared with the chosen design and background selected.
+    const choice=new URLSearchParams({design:logoStyle})
+    if(logoTone==='light')choice.set('tone',logoTone)
+    try{ history.replaceState(null,'','#identities?'+choice) }catch{}
+  }
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
