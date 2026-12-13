@@ -23,18 +23,18 @@ def build():
     css = (ROOT / "style.css").read_text(encoding="utf-8")
     for font in (assets / "fonts").glob("*.woff2"):
         css = css.replace(f"assets/fonts/{font.name}", uri(font))
-    page = page.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
+    page = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?[^"]*)?">', lambda _: f"<style>{css}</style>", page)
     page = re.sub(r'  <link rel="preload".*\n', "", page)
     page = page.replace("assets/brand/signal.svg", media["brand/signal.svg"])
     licenses = "\n".join(p.read_text(encoding="utf-8") for p in sorted(assets.rglob("*LICENSE.txt")))
     page = page.replace("</head>", "<!--\n" + licenses.replace("--", "—") + "\n-->\n</head>")
     page = page.replace("<body>", "<body>\n<script>window.embedded=" + json.dumps(media) + "</script>")
     def inline(match):
-        code = (ROOT / match.group(1)).read_text(encoding="utf-8")
+        code = (ROOT / match.group(1).split("?")[0]).read_text(encoding="utf-8")
         assert "</script" not in code.lower()
         return f"<script>\n{code}\n</script>"
     page = re.sub(r'<script src="([^"]+)"></script>', inline, page)
-    assert '<script src=' not in page and 'href="assets/' not in page
+    assert 'rel="stylesheet"' not in page and '<script src=' not in page and 'href="assets/' not in page
     OUTPUT.write_text(page, encoding="utf-8")
     print(f"Wrote {OUTPUT} with {len(media)} images and logos.")
 

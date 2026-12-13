@@ -312,7 +312,8 @@ function contactPage(){
 }
 const directions={
   signal:'Signal', cortex:'Cortex', facet:'Facets',
-  bearing:'Bearing', atlas:'Atlas', route:'Route'
+  bearing:'Bearing', atlas:'Atlas', route:'Route',
+  'facets-arrowhead':'Facets Arrowhead', 'atlas-arrowhead':'Atlas Arrowhead'
 }
 function readLogoSelection(){
   const q=params()
@@ -321,9 +322,9 @@ function readLogoSelection(){
   logoTone=q.get('tone')==='light'?'light':'dark'
 }
 function identityPage(){
-  return intro('Lab logos','Signal is our official logo. Compare it with five alternatives and download transparent SVGs for each lab, research group and team.')+
-  `<div class="container section">
-    <div class="directions" role="group" aria-label="Logo design">${Object.entries(directions).map(([id,label])=>`<button data-design="${id}" aria-pressed="${logoStyle===id}"><img src="${mark(id)}" alt="">${label}</button>`).join('')}</div>
+  return intro('Lab logos','Signal is our official logo. Choose a design and background to download the symbol, wordmark or a logo for an individual lab, group or team.')+
+  `<div class="container section logo-gallery">
+    <div class="directions" role="group" aria-label="Logo design">${Object.entries(directions).map(([id,label])=>`<button data-design="${id}" aria-pressed="${logoStyle===id}"><img src="${mark(id)}" alt=""><span>${label}</span></button>`).join('')}</div>
     <div class="switch" role="group" aria-label="Logo background">${['dark','light'].map(t=>`<button data-tone="${t}" aria-pressed="${logoTone===t}">On ${t}</button>`).join('')}</div>
     <div class="designs"></div></div>`
 }
@@ -331,10 +332,12 @@ function showIdentities(){
   $$('[data-design]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.design===logoStyle))
   $$('[data-tone]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tone===logoTone))
   $('.designs').className='designs on-'+logoTone
-  const families=[['NeuroMAP',[['neuromap','NeuroMAP']]],['Investigator labs',labs.map(p=>[p.lab,labName(p)])],['Research groups',groups.map(g=>[g.id,g.name+' Group'])],['Collaborative teams',teams.map(t=>['team-'+t.id,t.name+' Team'])]]
-  $('.designs').innerHTML=families.map(([heading,list])=>`<h2>${heading}</h2><div class="identity-grid">${list.map(([key,label])=>{
+  const families=[['NeuroMAP · '+directions[logoStyle],[['neuromap','NeuroMAP'],['symbol',directions[logoStyle]+' symbol']]],['Investigator labs',labs.map(p=>[p.lab,labName(p)])],['Research groups',groups.map(g=>[g.id,g.name+' Group'])],['Collaborative teams',teams.map(t=>['team-'+t.id,t.name+' Team'])]]
+  $('.designs').innerHTML=families.map(([heading,list],i)=>`<h2>${heading}</h2><div class="identity-grid${i===0?' parent-logos':''}">${list.map(([key,label])=>{
     const file=asset(`logos/${logoStyle}/on-${logoTone}/${key}.svg`)
-    return `<a download="NeuroMAP-${key}-${logoStyle}-on-${logoTone}.svg" href="${file}" aria-label="Download ${esc(label)} SVG"><img src="${file}" alt="${esc(label)}"><span>${icon('Download',17)} SVG</span></a>`
+    const description=key==='symbol'?'Symbol SVG':key==='neuromap'?'Logo SVG':'SVG'
+    const prefix=key==='neuromap'?'NeuroMAP':'NeuroMAP-'+key
+    return `<a download="${prefix}-${logoStyle}-on-${logoTone}.svg" href="${file}" aria-label="Download ${esc(label)} SVG"><img src="${file}" alt="${esc(label)}"><span>${icon('Download',17)} ${description}</span></a>`
   }).join('')}</div>`).join('')
 }
 function showSearch(){

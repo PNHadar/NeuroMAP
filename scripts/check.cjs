@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const path = require('node:path')
 
 process.chdir(path.join(__dirname, '..'))
-const files = [...fs.readFileSync('index.html','utf8').matchAll(/<script src="(.*?)"/g)].map(m=>m[1])
+const files = [...fs.readFileSync('index.html','utf8').matchAll(/<script src="(.*?)"/g)].map(m=>m[1].split('?')[0])
 const context = vm.createContext({
   document: {
     querySelector: () => ({}),
@@ -67,7 +67,7 @@ function check(){
     for(const [,to] of html.matchAll(/href="#([^"?]+)/g))assert(paths.has(to),to)
     for(const [,src] of html.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(src),src)
   }
-  const ids=['neuromap',...labs.map(p=>p.lab),...groups.map(g=>g.id),...teams.map(t=>'team-'+t.id)]
+  const ids=['neuromap','symbol',...labs.map(p=>p.lab),...groups.map(g=>g.id),...teams.map(t=>'team-'+t.id)]
   assert(brand().includes('assets/brand/signal.svg'))
   for(const name of Object.keys(directions)){
     assert(paths.get('identities').includes('data-design="'+name+'"'))
@@ -84,6 +84,16 @@ function check(){
   for(const name of Object.keys(directions))for(const tone of ['dark','light'])for(const key of ids){
     const filename='assets/logos/'+name+'/on-'+tone+'/'+key+'.svg'
     assert(fs.readFileSync(filename,'utf8').includes('<title>NeuroMAP'),filename)
+  }
+  const bearing=fs.readFileSync('assets/brand/bearing.svg','utf8')
+  const pointer=[...bearing.matchAll(/ d="([^"]+)"/g)].at(-1)[1]
+  for(const name of ['facets-arrowhead','atlas-arrowhead']){
+    for(const tone of ['dark','light']){
+      const file='assets/logos/'+name+'/on-'+tone+'/symbol.svg'
+      const symbol=fs.readFileSync(file,'utf8')
+      assert(symbol.includes('d="'+pointer+'"'),file)
+      if(name==='atlas-arrowhead') assert(symbol.includes(tone==='dark'?'#4aea93':'#00883f'))
+    }
   }
   for(const f of fs.readdirSync('assets/people')){
     const bytes=fs.readFileSync('assets/people/'+f)
