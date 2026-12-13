@@ -104,6 +104,23 @@ function check(){
       if(name==='atlas-arrowhead') assert(symbol.includes(tone==='dark'?'#4aea93':'#00883f'))
     }
   }
+  // Each lab has its own arrow color. The main symbol and all contours stay unchanged.
+  for(const tone of ['dark','light']){
+    const dir='assets/logos/atlas-arrowhead/on-'+tone+'/'
+    const arrowFill=svg=>svg.match(/id="bearing-arrow" fill="(#[0-9a-f]{6})"/i)?.[1].toLowerCase()
+    const primary=fs.readFileSync(dir+'symbol.svg','utf8')
+    const green=arrowFill(primary)
+    const colors=new Set([green])
+    for(const {lab} of labs){
+      const file=dir+lab+'.svg'
+      const svg=fs.readFileSync(file,'utf8')
+      const color=arrowFill(svg)
+      assert(color && !colors.has(color),'Expected a unique arrowhead color in '+file)
+      colors.add(color)
+      assert(svg.includes('d="'+pointer+'"'),file)
+      assert(!svg.includes('a green northeast arrow'),file)
+    }
+  }
   for(const f of fs.readdirSync('assets/people')){
     const bytes=fs.readFileSync('assets/people/'+f)
     assert(!bytes.includes('EXIF')&&!bytes.includes('XMP '),f)

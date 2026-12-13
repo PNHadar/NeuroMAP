@@ -6,6 +6,19 @@ NeuroModulation and Applied Physiology Labs is a static research site for five i
 
 [Visit NeuroMAP](https://pnhadar.github.io/NeuroMAP/) or [browse the logo gallery](https://pnhadar.github.io/NeuroMAP/#identities). GitHub Pages serves the root of the `main` branch. Each design and background choice has a shareable URL.
 
+## Editing text on GitHub
+
+Open a file below on `main` and click the pencil. Search for the current wording with Command F or Ctrl F. Change the words and keep the surrounding quotes, commas, tags and IDs intact. `NeuroMAP.html` is a generated offline copy.
+
+- **Homepage** — [app.js](app.js) has the headline and introduction in `hero()`, captions in `slides` and section headings in `home()`.
+- **Menus and pages** — In [app.js](app.js), find `routes`, `header()`, `footer()`, `research()`, `labsIndex()`, `peoplePage()`, `publicationsPage()`, `resourcesPage()` or `contactPage()`. Change both copies of the contact email.
+- **Research** — Edit `name`, `focus`, `intro` and `papers` under `groups` or `teams` in [data/research.js](data/research.js). Groups also include `question` and `methods`. The short lab directory lines are in `labFocus`.
+- **Profiles** — Find the person’s `name` in [data/people.js](data/people.js) and edit `degree`, `role` or `bio`.
+- **Citations** — Find the `pmid` in [data/pubs-a.js](data/pubs-a.js), [data/pubs-b.js](data/pubs-b.js) or [data/pubs-c.js](data/pubs-c.js) for `title`, `authors`, `journal`, `year` and `doi`. Match that ID in [data/bibliography.js](data/bibliography.js) for `authors`, `risAuthors`, `volume`, `issue` and `pages`.
+- **Browser and sharing** — [index.html](index.html) holds `<title>` and `<meta>` tags. [app.js](app.js) sets tab titles in `render()` using `fullName` and page names.
+
+Check the changes in **Preview**, then click **Commit changes** and describe the edit. Commit to `main` to publish directly, or create a branch for review and merge its pull request into `main` when ready. Check the [Pages workflow](https://github.com/PNHadar/NeuroMAP/actions) before refreshing the live site. See [GitHub’s editing guide](https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files).
+
 ## Local preview
 
 Open `index.html` in a browser or run the following from the repository root.
@@ -24,6 +37,18 @@ Visit [the homepage](http://127.0.0.1:8000/), [research](http://127.0.0.1:8000/#
 - `data/bibliography.js` contains the full author lists and journal metadata for citation copying and RIS export. Search includes coauthors. The RIS export uses the current selection. Each entry links to the publisher and PubMed.
 - `assets/logos/` contains all eight logo families with transparent SVGs for use on light and dark backgrounds. Atlas Arrowhead is the official mark. Signal and Cortex remain available as alternatives. Facets adapts the supplied polygonal emblems. Bearing, Atlas and Route explore directional, topographic and folded map motifs. [Facets Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=facets-arrowhead) and [Atlas Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=atlas-arrowhead) use the pointer from Bearing. Each family includes the symbol, the parent logo and 16 lab, research group and team combinations.
 - `app.js` renders pages, search, contact links, filters and downloads. `style.css` sets typography and responsive layouts.
+
+## Atlas Arrowhead lab colors
+
+The main NeuroMAP arrow stays green. Lab logos use the same blue contours and wordmark, with a distinct arrow for each investigator. Use the [dark background files](assets/logos/atlas-arrowhead/on-dark) or the [light background files](assets/logos/atlas-arrowhead/on-light).
+
+| Lab | Arrow | On dark | On light |
+| --- | --- | --- | --- |
+| Cash | Gold | `#ffcf4a` | `#ad7000` |
+| Paulk | Coral | `#ff775c` | `#d7442b` |
+| Salami | Cyan | `#28dced` | `#00819c` |
+| Zelmann | Violet | `#af88ff` | `#7245d7` |
+| Hadar | Rose | `#ff70b9` | `#c82677` |
 
 ## Verification and offline packaging
 
