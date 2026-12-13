@@ -1,0 +1,81 @@
+// Run with node scripts/check.cjs. Uses only Node's standard library.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+const path = require('node:path')
+
+process.chdir(path.join(__dirname, '..'))
+const files = [...fs.readFileSync('index.html','utf8').matchAll(/<script src="(.*?)"/g)].map(m=>m[1])
+const context = vm.createContext({
+  document: {
+    querySelector: () => ({}),
+    querySelectorAll: () => [],
+    addEventListener() {}
+  },
+  location: {hash:''},
+  addEventListener(){},
+  console, URLSearchParams, assert, fs
+})
+context.window = context
+for(const file of files){
+  const code=fs.readFileSync(file,'utf8')
+  new vm.Script(code,{filename:file})
+  vm.runInContext(code.replace(/\nheader\(\)\nfooter\(\)\nrender\(\)\s*$/, ''),context)
+}
+
+function check(){
+  assert.equal(new Set(publications.map(p=>p.pmid)).size,publications.length)
+  assert.equal(new Set(publications.map(p=>p.doi.toLowerCase())).size,publications.length)
+  assert.equal(Object.keys(bibliography).length,publications.length)
+  for (const p of publications){
+    const meta=bibliography[p.pmid]
+    assert.match(p.pmid,/^\d+$/)
+    assert.match(p.doi,/^10\.\d{4,9}\/\S+$/)
+    assert(meta && meta.risAuthors.length===meta.authors.length && meta.authors.length>0)
+    assert(p.groups.every(g=>topics[g]))
+    assert.equal(!p.labs.length,Boolean(p.background))
+    for(const key of p.labs){
+      assert(getLab(key))
+      assert(meta.risAuthors.some(name=>name.toLowerCase().startsWith(key+',')))
+    }
+    assert(!/undefined/.test(citation(p)))
+  }
+  const file=ris(publications)
+  assert.equal(file.match(/^TY  - JOUR/gm).length,publications.length)
+  assert.equal(file.match(/^ER  - /gm).length,publications.length)
+  assert.equal(file.match(/^AU  - /gm).length,Object.values(bibliography).reduce((n,b)=>n+b.authors.length,0))
+  assert(matches(articleSearch(getPaper('39540465')),'RNS Hadar'))
+  const paths=new Map([
+    ['home',home()],['research',research()],['teams',research(true)],['people',peoplePage()],['labs',labsIndex()],
+    ['resources',resourcesPage()],['contact',contactPage()],['identities',identityPage()],['publications',publicationsPage()+paperList(publications)]
+  ])
+  for(const p of people){
+    assert(p.groups.every(k=>topics[k]))
+    assert(!paths.has(personPath(p)))
+    paths.set(personPath(p),profile(p))
+  }
+  for(const list of [teams,groups])for(const g of list){
+    assert(g.papers.every(getPaper))
+    if(list===teams)assert(g.labs.every(getLab))
+    paths.set((list===teams?'teams/':'research/')+g.id,researchDetail(g,list===teams))
+  }
+  assert(paths.get('teams/epilepsy-neuromodulation').includes('href="#labs/hadar"'), 'Missing Hadar Lab on the team page')
+  assert(paths.get('labs/hadar').includes('href="#teams/epilepsy-neuromodulation"'), 'Missing Epilepsy & Neuromodulation on the Hadar Lab page')
+  for(const [key,html] of paths){
+    assert.equal((html.match(/<h1>/g)||[]).length,1,key)
+    assert(!html.includes('undefined'),key)
+    for(const [,to] of html.matchAll(/href="#([^"?]+)/g))assert(paths.has(to),to)
+    for(const [,src] of html.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(src),src)
+  }
+  const ids=['neuromap',...labs.map(p=>p.lab),...groups.map(g=>g.id),...teams.map(t=>'team-'+t.id)]
+  for(const name of Object.keys(directions))for(const tone of ['dark','light'])for(const key of ids){
+    const filename='assets/logos/'+name+'/on-'+tone+'/'+key+'.svg'
+    assert(fs.readFileSync(filename,'utf8').includes('<title>NeuroMAP'),filename)
+  }
+  for(const f of fs.readdirSync('assets/people')){
+    const bytes=fs.readFileSync('assets/people/'+f)
+    assert(!bytes.includes('EXIF')&&!bytes.includes('XMP '),f)
+  }
+  console.log('Passed',paths.size,'page checks,',publications.length,'citations,',ids.length*6,'logos, and portrait metadata checks.')
+}
+vm.runInContext('('+check.toString()+')()',context)
