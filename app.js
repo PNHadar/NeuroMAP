@@ -3,6 +3,7 @@ const $ = selector => document.querySelector(selector)
 const $$ = selector => Array.from(document.querySelectorAll(selector))
 const main = $('#main'), modal = $('#modal')
 const fullName = 'NeuroModulation and Applied Physiology Labs'
+const officialLogo = 'atlas-arrowhead'
 const asset = path => window.embedded?.[path] || 'assets/' + path
 const mark = key => asset('brand/' + key + '.svg')
 const art = key => asset('art/' + key + '.webp')
@@ -23,7 +24,7 @@ const getPaper = id => publications.find(p=>p.pmid===id)
 const articleSearch = p => [p.title,p.authors,p.journal,p.year,p.doi,p.pmid,...p.groups.map(g=>topics[g]),...bibliography[p.pmid].risAuthors, p.groups.includes('stimulation')?'neuromodulation':'', /responsive neurostimulation/i.test(p.title)?'RNS':'', /single pulse/i.test(p.title)?'SPES CCEP':'', /[Nn]europhysiology|electroencephalography/i.test(p.title)?'EEG':''].join(' ')
 const external = (url,label,style='textlink') => `<a class="${style}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ${icon('ArrowUpRight',18)}</a>`
 const link = (to,label,style='textlink',arrow='ArrowRight') => `<a href="#${to}" class="${style}">${esc(label)} ${icon(arrow,19)}</a>`
-const brand = () => `<a class="brand" href="#home" aria-label="NeuroMAP home"><img width="49" height="38" src="${mark('signal')}" alt="">NeuroMAP</a>`
+const brand = () => `<a class="brand" href="#home" aria-label="NeuroMAP home"><img width="49" height="38" src="${asset('logos/'+officialLogo+'/on-dark/symbol.svg')}" alt="">NeuroMAP</a>`
 const eyebrow = s => `<div class="eyebrow">${esc(s)}</div>`
 const path = () => location.hash.slice(1).split('?')[0] || 'home'
 const params = () => new URLSearchParams(location.hash.split('?')[1])
@@ -31,7 +32,7 @@ const giving = 'https://giving.massgeneral.org/donate?re_fund=208223&is_designat
 const cashSite = 'https://cashlab.mgh.harvard.edu/'
 const training = cashSite+'opportunities-for-students-and-trainees/'
 let activeSlide = 0, activeResults = [], previousPage = ''
-let logoStyle = 'signal', logoTone = 'dark'
+let logoStyle = officialLogo, logoTone = 'dark'
 const routes = {research:'Research',labs:'Labs',people:'People',publications:'Publications',resources:'Resources',contact:'Contact',identities:'Lab logos'}
 function header() {
   const nav = Object.entries(routes).slice(0,5).map(([key,label])=>{
@@ -311,18 +312,18 @@ function contactPage(){
     <h3>Support our research</h3>${external(giving,'Give to the Cash Laboratory')}</section></div>`
 }
 const directions={
-  signal:'Signal', cortex:'Cortex', facet:'Facets',
+  [officialLogo]:'Atlas Arrowhead', signal:'Signal', cortex:'Cortex', facet:'Facets',
   bearing:'Bearing', atlas:'Atlas', route:'Route',
-  'facets-arrowhead':'Facets Arrowhead', 'atlas-arrowhead':'Atlas Arrowhead'
+  'facets-arrowhead':'Facets Arrowhead'
 }
 function readLogoSelection(){
   const q=params()
   const design=q.get('design')
-  logoStyle=Object.hasOwn(directions,design)?design:'signal'
+  logoStyle=Object.hasOwn(directions,design)?design:officialLogo
   logoTone=q.get('tone')==='light'?'light':'dark'
 }
 function identityPage(){
-  return intro('Lab logos','Signal is our official logo. Choose a design and background to download the symbol, wordmark or a logo for an individual lab, group or team.')+
+  return intro('Lab logos',directions[officialLogo]+' is our official logo. Choose a design and background to download the symbol, wordmark or a logo for an individual lab, group or team.')+
   `<div class="container section logo-gallery">
     <div class="directions" role="group" aria-label="Logo design">${Object.entries(directions).map(([id,label])=>`<button data-design="${id}" aria-pressed="${logoStyle===id}"><img src="${mark(id)}" alt=""><span>${label}</span></button>`).join('')}</div>
     <div class="switch" role="group" aria-label="Logo background">${['dark','light'].map(t=>`<button data-tone="${t}" aria-pressed="${logoTone===t}">On ${t}</button>`).join('')}</div>

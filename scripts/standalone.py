@@ -25,7 +25,7 @@ def build():
         css = css.replace(f"assets/fonts/{font.name}", uri(font))
     page = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?[^"]*)?">', lambda _: f"<style>{css}</style>", page)
     page = re.sub(r'  <link rel="preload".*\n', "", page)
-    page = page.replace("assets/brand/signal.svg", media["brand/signal.svg"])
+    page = re.sub(r'href="assets/(brand/[^"]+\.svg)"', lambda m: f'href="{media[m[1]]}"', page)
     licenses = "\n".join(p.read_text(encoding="utf-8") for p in sorted(assets.rglob("*LICENSE.txt")))
     page = page.replace("</head>", "<!--\n" + licenses.replace("--", "—") + "\n-->\n</head>")
     page = page.replace("<body>", "<body>\n<script>window.embedded=" + json.dumps(media) + "</script>")

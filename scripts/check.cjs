@@ -68,7 +68,16 @@ function check(){
     for(const [,src] of html.matchAll(/src="([^"]+)"/g))assert(fs.existsSync(src),src)
   }
   const ids=['neuromap','symbol',...labs.map(p=>p.lab),...groups.map(g=>g.id),...teams.map(t=>'team-'+t.id)]
-  assert(brand().includes('assets/brand/signal.svg'))
+  assert.equal(officialLogo,'atlas-arrowhead')
+  assert(brand().includes('assets/logos/atlas-arrowhead/on-dark/symbol.svg'))
+  assert(fs.readFileSync('index.html','utf8').includes('rel="icon" href="assets/brand/atlas-arrowhead.svg"'))
+  assert(paths.get('identities').includes('Atlas Arrowhead is our official logo.'))
+  assert.equal(Object.keys(directions)[0],officialLogo)
+  assert.equal(directions.signal,'Signal')
+  location.hash='#identities'
+  readLogoSelection()
+  assert.equal(logoStyle,officialLogo)
+  assert.equal(logoTone,'dark')
   for(const name of Object.keys(directions)){
     assert(paths.get('identities').includes('data-design="'+name+'"'))
     assert(paths.get('resources').includes('assets/brand/'+name+'.svg'))
@@ -79,7 +88,7 @@ function check(){
   }
   location.hash='#identities?design=unknown'
   readLogoSelection()
-  assert.equal(logoStyle,'signal')
+  assert.equal(logoStyle,officialLogo)
   assert.equal(logoTone,'dark')
   for(const name of Object.keys(directions))for(const tone of ['dark','light'])for(const key of ids){
     const filename='assets/logos/'+name+'/on-'+tone+'/'+key+'.svg'
