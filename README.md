@@ -35,20 +35,26 @@ Visit [the homepage](http://127.0.0.1:8000/), [research](http://127.0.0.1:8000/#
 - `data/research.js` connects the six groups and five teams to scientists and selected papers by PubMed ID.
 - `data/pubs-*.js` hold article titles, journal names, identifiers, issue years and topic tags. Investigator tags reflect named authorship, including work done before a current appointment. Two papers without a listed investigator are labeled as background reading.
 - `data/bibliography.js` contains the full author lists and journal metadata for citation copying and RIS export. Search includes coauthors. The RIS export uses the current selection. Each entry links to the publisher and PubMed.
-- `assets/logos/` contains all eight logo families with transparent SVGs for use on light and dark backgrounds. Atlas Arrowhead is the official mark. Signal and Cortex remain available as alternatives. Facets adapts the supplied polygonal emblems. Bearing, Atlas and Route explore directional, topographic and folded map motifs. [Facets Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=facets-arrowhead) and [Atlas Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=atlas-arrowhead) use the pointer from Bearing. Each family includes the symbol, the parent logo and 16 lab, research group and team combinations.
+- `assets/logos/` contains all nine logo families with transparent SVGs for use on light and dark backgrounds. Atlas Arrowhead is the official mark. Signal and Cortex remain available as alternatives. Facets adapts the supplied polygonal emblems. Bearing, Atlas and Route explore directional, topographic and folded map motifs. [Facets Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=facets-arrowhead) and [Atlas Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=atlas-arrowhead) use the pointer from Bearing. Each family includes the symbol, the parent logo and 16 lab, research group and team combinations.
 - `app.js` renders pages, search, contact links, filters and downloads. `style.css` sets typography and responsive layouts.
 
 ## Atlas Arrowhead lab colors
 
-The main NeuroMAP arrow stays green. Lab logos use the same blue contours and wordmark, with a distinct arrow for each investigator. Use the [dark background files](assets/logos/atlas-arrowhead/on-dark) or the [light background files](assets/logos/atlas-arrowhead/on-light).
+The homepage, lab directory and related lab links use the compact symbols. Each investigator page uses the full wordmark. The main NeuroMAP arrow stays green. Lab logos use the same blue contours and wordmark, with a distinct arrow for each investigator. Use the [dark background files](assets/logos/atlas-arrowhead/on-dark) or the [light background files](assets/logos/atlas-arrowhead/on-light).
 
 | Lab | Arrow | On dark | On light |
 | --- | --- | --- | --- |
 | Cash | Gold | `#ffcf4a` | `#ad7000` |
 | Paulk | Coral | `#ff775c` | `#d7442b` |
-| Salami | Cyan | `#28dced` | `#00819c` |
+| Salami | Rose | `#ff70b9` | `#c82677` |
 | Zelmann | Violet | `#af88ff` | `#7245d7` |
-| Hadar | Rose | `#ff70b9` | `#c82677` |
+| Hadar | Deep ocean blue | `#388cff` | `#003b82` |
+
+## Atlas Arrowhead Custom
+
+[Atlas Arrowhead Custom](https://pnhadar.github.io/NeuroMAP/#identities?design=atlas-arrowhead-custom) pairs the contour map and Bearing pointer with a research motif. Each lab keeps its own arrow color. The six research groups use a stimulation bolt, an EEG trace, a cluster of cells, a crescent moon, a network of nodes and a microchip. The custom designs are available in the logo gallery. The site header and lab pages use the original Atlas Arrowhead family.
+
+Run `node scripts/custom-logos.cjs` after changing the official lab artwork or the custom motifs. This rebuilds the compact symbols and custom gallery files using the existing vector contours, colors and lettering.
 
 ## Verification and offline packaging
 

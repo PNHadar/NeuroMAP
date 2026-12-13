@@ -6,9 +6,10 @@ const path = require('node:path')
 
 process.chdir(path.join(__dirname, '..'))
 const files = [...fs.readFileSync('index.html','utf8').matchAll(/<script src="(.*?)"/g)].map(m=>m[1].split('?')[0])
+const gallery = {}
 const context = vm.createContext({
   document: {
-    querySelector: () => ({}),
+    querySelector: selector => selector==='.designs'?gallery:{},
     querySelectorAll: () => [],
     addEventListener() {}
   },
@@ -74,6 +75,21 @@ function check(){
   assert(paths.get('identities').includes('Atlas Arrowhead is our official logo.'))
   assert.equal(Object.keys(directions)[0],officialLogo)
   assert.equal(directions.signal,'Signal')
+  const custom='atlas-arrowhead-custom'
+  assert(directions[custom],'Missing custom Atlas Arrowhead family')
+  assert.equal(ids.length,18)
+  for(const p of labs){
+    const light='<img class="lab-logo" src="assets/logos/'+officialLogo+'/on-light/'+p.lab+'-symbol.svg" alt="">'
+    const dark='<img class="lab-logo" src="assets/logos/'+officialLogo+'/on-dark/'+p.lab+'.svg" alt="'+labName(p)+'">'
+    for(const key of ['home','labs']){
+      const card=paths.get(key).split('href="#labs/'+p.lab+'"')[1]?.split('</a>')[0]
+      const title=card?.match(/<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/)?.[1]
+      assert(title?.includes(light),'Missing decorative '+labName(p)+' symbol on '+key)
+      assert(title.replace(/<[^>]*>/g,'').includes(labName(p)),'Missing visible '+labName(p)+' on '+key)
+    }
+    const heading=paths.get(personPath(p)).match(/<h1>([\s\S]*?)<\/h1>/)?.[1]
+    assert(heading?.includes(dark),'Missing dark '+labName(p)+' logo in profile heading')
+  }
   location.hash='#identities'
   readLogoSelection()
   assert.equal(logoStyle,officialLogo)
@@ -96,6 +112,8 @@ function check(){
   }
   const bearing=fs.readFileSync('assets/brand/bearing.svg','utf8')
   const pointer=[...bearing.matchAll(/ d="([^"]+)"/g)].at(-1)[1]
+  const arrowFill=svg=>svg.match(/id="bearing-arrow" fill="(#[0-9a-f]{6})"/i)?.[1].toLowerCase()
+  const labColors={hadar:{light:'#003b82',dark:'#388cff'},salami:{light:'#c82677',dark:'#ff70b9'}}
   for(const name of ['facets-arrowhead','atlas-arrowhead']){
     for(const tone of ['dark','light']){
       const file='assets/logos/'+name+'/on-'+tone+'/symbol.svg'
@@ -107,7 +125,6 @@ function check(){
   // Each lab has its own arrow color. The main symbol and all contours stay unchanged.
   for(const tone of ['dark','light']){
     const dir='assets/logos/atlas-arrowhead/on-'+tone+'/'
-    const arrowFill=svg=>svg.match(/id="bearing-arrow" fill="(#[0-9a-f]{6})"/i)?.[1].toLowerCase()
     const primary=fs.readFileSync(dir+'symbol.svg','utf8')
     const green=arrowFill(primary)
     const colors=new Set([green])
@@ -116,10 +133,37 @@ function check(){
       const svg=fs.readFileSync(file,'utf8')
       const color=arrowFill(svg)
       assert(color && !colors.has(color),'Expected a unique arrowhead color in '+file)
+      if(labColors[lab])assert.equal(color,labColors[lab][tone],file)
+      if(tone==='light'){
+        const cardSymbol=fs.readFileSync(dir+lab+'-symbol.svg','utf8')
+        assert.equal(arrowFill(cardSymbol),color,'Card color should match '+file)
+      }
       colors.add(color)
       assert(svg.includes('d="'+pointer+'"'),file)
       assert(!svg.includes('a green northeast arrow'),file)
     }
+  }
+  // Compare symbol geometry only. Different names and colors alone must not count as new designs.
+  for(const tone of ['dark','light']){
+    location.hash='#identities?design='+custom+'&tone='+tone
+    readLogoSelection()
+    showIdentities()
+    const html=document.querySelector('.designs').innerHTML
+    const dir='assets/logos/'+custom+'/on-'+tone+'/'
+    assert.equal(fs.readdirSync(dir).filter(f=>f.endsWith('.svg')).length,ids.length,dir)
+    const marks=new Map()
+    for(const key of ids){
+      const file=dir+key+'.svg'
+      assert(html.includes('href="'+file+'"') && html.includes('src="'+file+'"'),'Missing gallery link or preview for '+file)
+      const svg=fs.readFileSync(file,'utf8').split('</svg>')[0]
+      assert(arrowFill(svg),'Missing bearing-arrow in '+file)
+      assert(svg.includes('d="'+pointer+'"'),file)
+      if(labColors[key])assert.equal(arrowFill(svg),labColors[key][tone],file)
+      const geometry=[...svg.matchAll(/ (?:d|points|cx|cy|r|rx|ry|x1|x2|y1|y2|transform)="[^"]+"/g)].map(m=>m[0]).join('')
+      marks.set(key,geometry)
+    }
+    assert.equal(marks.get('symbol'),marks.get('neuromap'),dir)
+    assert.equal(new Set(marks.values()).size,ids.length-1,'Expected a distinct motif for every lab, group and team in '+dir)
   }
   for(const f of fs.readdirSync('assets/people')){
     const bytes=fs.readFileSync('assets/people/'+f)

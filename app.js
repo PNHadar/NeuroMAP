@@ -14,6 +14,11 @@ const matches = (s,q) => matchText(q).split(' ').every(w => matchText(s).include
 const pad = n => String(n).padStart(2,'0')
 const personPath = p => p.lab ? 'labs/'+p.lab : 'people/'+p.name.toLowerCase().replaceAll(' ','-')
 const labName = p => p.name.split(' ').at(-1) + ' Lab'
+function labLogo(p, compact=false){
+  const path = compact ? 'on-light/'+p.lab+'-symbol' : 'on-dark/'+p.lab
+  const src = asset('logos/'+officialLogo+'/'+path+'.svg')
+  return `<img class="lab-logo" src="${src}" alt="${compact?'':esc(labName(p))}">${compact?esc(labName(p)):''}`
+}
 const labs = people.filter(p=>p.lab)
 const photo = p => asset('people/' + p.photo.split('.')[0] + '.webp')
 const getLab = key => labs.find(p=>p.lab===key)
@@ -120,7 +125,7 @@ function portrait(p){
   return `<img src="${photo(p)}" loading="lazy" alt="${p.name}" class="portrait" data-person="${p.lab||p.name.split(' ')[0]}">`
 }
 function labGrid(list=labs){
-  return `<div class="lab-grid">${list.map(p=>`<a href="#labs/${p.lab}" class="lab-item"><div class="photo">${portrait(p)}</div><h3>${labName(p)} ${icon('ArrowUpRight')}</h3><p>${p.name}, ${p.degree}</p></a>`).join('')}</div>`
+  return `<div class="lab-grid">${list.map(p=>`<a href="#labs/${p.lab}" class="lab-item"><div class="photo">${portrait(p)}</div><h3>${labLogo(p,true)} ${icon('ArrowUpRight')}</h3><p>${p.name}, ${p.degree}</p></a>`).join('')}</div>`
 }
 function home(){
   return hero()+institutions()+`<section class="container section">
@@ -162,13 +167,13 @@ function researchDetail(item,team){
 }
 function labsIndex(){
   return intro('Our labs','Five investigator-led labs in Boston bring together clinical neurology, engineering and computational neuroscience.')+
-    `<section class="container section lab-directory">${labs.map(p=>`<a href="#labs/${p.lab}">${portrait(p)}<h2>${labName(p)}</h2><div><strong>${p.name}, ${p.degree}</strong><p>${labFocus[p.lab]}</p></div>${icon('ArrowUpRight',26)}</a>`).join('')}</section>`
+    `<section class="container section lab-directory">${labs.map(p=>`<a href="#labs/${p.lab}">${portrait(p)}<h2>${labLogo(p,true)}</h2><div><strong>${p.name}, ${p.degree}</strong><p>${labFocus[p.lab]}</p></div>${icon('ArrowUpRight',26)}</a>`).join('')}</section>`
 }
 function profile(p){
   const list=p.lab?publications.filter(paper=>paper.labs.includes(p.lab)):[]
   return `<section class="page-intro"><div class="container profile"><div>
     ${link(p.lab?'labs':'people',p.lab?'All labs':'All people','back','ArrowLeft')}
-    <h1>${p.lab?labName(p):p.name}</h1>
+    <h1>${p.lab?labLogo(p):p.name}</h1>
     ${p.lab?`<h2>${p.name}, ${p.degree}</h2>`:''}
     <div class="role">${[p.lab?'':p.degree,p.role].filter(Boolean).join(' · ')}</div>
     <p>${esc(p.bio)}</p>${tags(p.groups)}</div>${portrait(p)}</div></section>
@@ -312,7 +317,8 @@ function contactPage(){
     <h3>Support our research</h3>${external(giving,'Give to the Cash Laboratory')}</section></div>`
 }
 const directions={
-  [officialLogo]:'Atlas Arrowhead', signal:'Signal', cortex:'Cortex', facet:'Facets',
+  [officialLogo]:'Atlas Arrowhead', 'atlas-arrowhead-custom':'Atlas Arrowhead Custom',
+  signal:'Signal', cortex:'Cortex', facet:'Facets',
   bearing:'Bearing', atlas:'Atlas', route:'Route',
   'facets-arrowhead':'Facets Arrowhead'
 }
@@ -333,7 +339,13 @@ function showIdentities(){
   $$('[data-design]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.design===logoStyle))
   $$('[data-tone]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tone===logoTone))
   $('.designs').className='designs on-'+logoTone
-  const families=[['NeuroMAP · '+directions[logoStyle],[['neuromap','NeuroMAP'],['symbol',directions[logoStyle]+' symbol']]],['Investigator labs',labs.map(p=>[p.lab,labName(p)])],['Research groups',groups.map(g=>[g.id,g.name+' Group'])],['Collaborative teams',teams.map(t=>['team-'+t.id,t.name+' Team'])]]
+  const investigators=['Investigator labs',labs.map(p=>[p.lab,labName(p)])]
+  const researchGroups=['Research groups',groups.map(g=>[g.id,g.name+' Group'])]
+  const families=[
+    ['NeuroMAP · '+directions[logoStyle],[['neuromap','NeuroMAP'],['symbol',directions[logoStyle]+' symbol']]],
+    ...(logoStyle==='atlas-arrowhead-custom'?[researchGroups,investigators]:[investigators,researchGroups]),
+    ['Collaborative teams',teams.map(t=>['team-'+t.id,t.name+' Team'])]
+  ]
   $('.designs').innerHTML=families.map(([heading,list],i)=>`<h2>${heading}</h2><div class="identity-grid${i===0?' parent-logos':''}">${list.map(([key,label])=>{
     const file=asset(`logos/${logoStyle}/on-${logoTone}/${key}.svg`)
     const description=key==='symbol'?'Symbol SVG':key==='neuromap'?'Logo SVG':'SVG'
