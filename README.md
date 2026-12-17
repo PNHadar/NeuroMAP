@@ -2,22 +2,11 @@
 
 NeuroModulation and Applied Physiology Labs is a static research site for five investigator labs, six research groups and five collaborative teams. It includes 18 profiles, a searchable selection of publications, tools and datasets, and a gallery of logo options.
 
-## Public website
+## Website moved
 
-[Visit NeuroMAP](https://pnhadar.github.io/NeuroMAP/) or [browse the logo gallery](https://pnhadar.github.io/NeuroMAP/#identities). GitHub Pages serves the root of the `main` branch. Each design and background choice has a shareable URL.
+[Visit NeuroMAP](https://center-for-neurotechnology.github.io/NeuroMAP/) or [browse the logo gallery](https://center-for-neurotechnology.github.io/NeuroMAP/#identities).
 
-## Editing text on GitHub
-
-Open a file below on `main` and click the pencil. Search for the current wording with Command F or Ctrl F. Change the words and keep the surrounding quotes, commas, tags and IDs intact. `NeuroMAP.html` is a generated offline copy.
-
-- **Homepage** — [app.js](app.js) has the headline and introduction in `hero()`, captions in `slides` and section headings in `home()`.
-- **Menus and pages** — In [app.js](app.js), find `routes`, `header()`, `footer()`, `research()`, `labsIndex()`, `peoplePage()`, `publicationsPage()`, `resourcesPage()` or `contactPage()`. Change both copies of the contact email.
-- **Research** — Edit `name`, `focus`, `intro` and `papers` under `groups` or `teams` in [data/research.js](data/research.js). Groups also include `question` and `methods`. The short lab directory lines are in `labFocus`.
-- **Profiles** — Find the person’s `name` in [data/people.js](data/people.js) and edit `degree`, `role` or `bio`.
-- **Citations** — Find the `pmid` in [data/pubs-a.js](data/pubs-a.js), [data/pubs-b.js](data/pubs-b.js) or [data/pubs-c.js](data/pubs-c.js) for `title`, `authors`, `journal`, `year` and `doi`. Match that ID in [data/bibliography.js](data/bibliography.js) for `authors`, `risAuthors`, `volume`, `issue` and `pages`.
-- **Browser and sharing** — [index.html](index.html) holds `<title>` and `<meta>` tags. [app.js](app.js) sets tab titles in `render()` using `fullName` and page names.
-
-Check the changes in **Preview**, then click **Commit changes** and describe the edit. Commit to `main` to publish directly, or create a branch for review and merge its pull request into `main` when ready. Check the [Pages workflow](https://github.com/PNHadar/NeuroMAP/actions) before refreshing the live site. See [GitHub’s editing guide](https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files).
+The [original address](https://pnhadar.github.io/NeuroMAP/) forwards visitors to the Center’s site, preserving the page, search filters and selected logo design. The files here are a historical snapshot and support the original asset links. For website updates, lab editors should use the Center’s NeuroMAP repository and its editing guide.
 
 ## Local preview
 
@@ -35,7 +24,7 @@ Visit [the homepage](http://127.0.0.1:8000/), [research](http://127.0.0.1:8000/#
 - `data/research.js` connects the six groups and five teams to scientists and selected papers by PubMed ID.
 - `data/pubs-*.js` hold article titles, journal names, identifiers, issue years and topic tags. Investigator tags reflect named authorship, including work done before a current appointment. Two papers without a listed investigator are labeled as background reading.
 - `data/bibliography.js` contains the full author lists and journal metadata for citation copying and RIS export. Search includes coauthors. The RIS export uses the current selection. Each entry links to the publisher and PubMed.
-- `assets/logos/` contains all nine logo families with transparent SVGs for use on light and dark backgrounds. Atlas Arrowhead is the official mark. Signal and Cortex remain available as alternatives. Facets adapts the supplied polygonal emblems. Bearing, Atlas and Route explore directional, topographic and folded map motifs. [Facets Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=facets-arrowhead) and [Atlas Arrowhead](https://pnhadar.github.io/NeuroMAP/#identities?design=atlas-arrowhead) use the pointer from Bearing. Each family includes the symbol, the parent logo and 16 lab, research group and team combinations.
+- `assets/logos/` contains all nine logo families with transparent SVGs for use on light and dark backgrounds. Atlas Arrowhead is the official mark. Signal and Cortex remain available as alternatives. Facets adapts the supplied polygonal emblems. Bearing, Atlas and Route explore directional, topographic and folded map motifs. [Facets Arrowhead](https://center-for-neurotechnology.github.io/NeuroMAP/#identities?design=facets-arrowhead) and [Atlas Arrowhead](https://center-for-neurotechnology.github.io/NeuroMAP/#identities?design=atlas-arrowhead) use the pointer from Bearing. Each family includes the symbol, the parent logo and 16 lab, research group and team combinations.
 - `app.js` renders pages, search, contact links, filters and downloads. `style.css` sets typography and responsive layouts.
 
 ## Atlas Arrowhead lab colors
@@ -52,7 +41,7 @@ The homepage, lab directory and related lab links use the compact symbols. Each 
 
 ## Atlas Arrowhead Custom
 
-[Atlas Arrowhead Custom](https://pnhadar.github.io/NeuroMAP/#identities?design=atlas-arrowhead-custom) pairs the contour map and Bearing pointer with a research motif. Each lab keeps its own arrow color. The six research groups use a stimulation bolt, an EEG trace, a cluster of cells, a crescent moon, a network of nodes and a microchip. The custom designs are available in the logo gallery. The site header and lab pages use the original Atlas Arrowhead family.
+[Atlas Arrowhead Custom](https://center-for-neurotechnology.github.io/NeuroMAP/#identities?design=atlas-arrowhead-custom) pairs the contour map and Bearing pointer with a research motif. Each lab keeps its own arrow color. The six research groups use a stimulation bolt, an EEG trace, a cluster of cells, a crescent moon, a network of nodes and a microchip. The custom designs are available in the logo gallery. The site header and lab pages use the original Atlas Arrowhead family.
 
 Run `node scripts/custom-logos.cjs` after changing the official lab artwork or the custom motifs. This rebuilds the compact symbols and custom gallery files using the existing vector contours, colors and lettering.
 
